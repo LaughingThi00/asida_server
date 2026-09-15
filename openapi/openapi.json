@@ -49,7 +49,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfToken"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -73,7 +80,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -96,8 +110,15 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -120,8 +141,15 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -143,13 +171,20 @@
         ]
       }
     },
-    "/api/v1/auth/me": {
+    "/api/v1/auth/session": {
       "get": {
-        "operationId": "AuthController_me_v1",
+        "operationId": "AuthController_session_v1",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -157,23 +192,20 @@
         ]
       }
     },
-    "/api/v1/auth/profile": {
-      "patch": {
-        "operationId": "AuthController_updateProfile_v1",
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me_v1",
         "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateProfileDto"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -253,9 +285,33 @@
         ]
       }
     },
+    "/api/v1/auth/password": {
+      "post": {
+        "operationId": "AuthController_password_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/change-password": {
       "post": {
-        "operationId": "AuthController_change_v1",
+        "operationId": "AuthController_changePassword_v1",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -283,7 +339,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuthSession"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -330,6 +396,30 @@
       "delete": {
         "operationId": "AuthController_deleteAccount_v1",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/oauth/google/start": {
+      "get": {
+        "operationId": "AuthController_googleStart_v1",
+        "parameters": [],
         "responses": {
           "200": {
             "description": ""
@@ -342,7 +432,7 @@
     },
     "/api/v1/auth/oauth/google": {
       "get": {
-        "operationId": "AuthController_googleStart_v1",
+        "operationId": "AuthController_googleStartCompatibility_v1",
         "parameters": [],
         "responses": {
           "200": {
@@ -385,6 +475,37 @@
         ]
       }
     },
+    "/api/v1/users/me": {
+      "patch": {
+        "operationId": "UsersController_update_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/api/v1/admin/config": {
       "get": {
         "operationId": "ConfigManagerController_list_v1",
@@ -421,13 +542,42 @@
         ]
       }
     },
+    "/api/v1/admin/overview": {
+      "get": {
+        "operationId": "AdminController_overview_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverview"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "operationId": "AdminController_usersList_v1",
         "parameters": [
           {
-            "name": "cursor",
-            "required": true,
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
             "in": "query",
             "schema": {
               "type": "string"
@@ -436,7 +586,82 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserPage"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userId}": {
+      "get": {
+        "operationId": "AdminController_user_v1",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUser"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_status_v1",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUser"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -588,6 +813,27 @@
         ]
       }
     },
+    "/api/v1/entitlements": {
+      "get": {
+        "operationId": "EntitlementsController_snapshot_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementSnapshot"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "entitlements"
+        ]
+      }
+    },
     "/api/v1/payments/checkouts": {
       "post": {
         "operationId": "PaymentsController_create_v1",
@@ -681,6 +927,184 @@
         ]
       }
     },
+    "/api/v1/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPage"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/preferences": {
+      "get": {
+        "operationId": "NotificationsController_preferences_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferences"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      },
+      "patch": {
+        "operationId": "NotificationsController_updatePreferences_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferences"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/{notificationId}": {
+      "patch": {
+        "operationId": "NotificationsController_read_v1",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadNotificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notification"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/{notificationId}/read": {
+      "patch": {
+        "operationId": "NotificationsController_readCompatibility_v1",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notification"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/events": {
+      "get": {
+        "operationId": "NotificationsController_events_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/stream": {
+      "get": {
+        "operationId": "NotificationsController_streamCompatibility_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/v1/webhooks/pay2s": {
       "post": {
         "operationId": "WebhooksController_handlePay2s_v1",
@@ -715,7 +1139,7 @@
         "parameters": [
           {
             "name": "purpose",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "type": "string"
@@ -724,7 +1148,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Media"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -732,12 +1163,40 @@
         ]
       }
     },
-    "/api/v1/media/{id}": {
-      "get": {
-        "operationId": "MediaController_read_v1",
+    "/api/v1/media/{mediaId}": {
+      "put": {
+        "operationId": "MediaController_replace_v1",
         "parameters": [
           {
-            "name": "id",
+            "name": "mediaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Media"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "media"
+        ]
+      },
+      "get": {
+        "operationId": "MediaController_contentCompatibility_v1",
+        "parameters": [
+          {
+            "name": "mediaId",
             "required": true,
             "in": "path",
             "schema": {
@@ -758,7 +1217,7 @@
         "operationId": "MediaController_remove_v1",
         "parameters": [
           {
-            "name": "id",
+            "name": "mediaId",
             "required": true,
             "in": "path",
             "schema": {
@@ -776,35 +1235,12 @@
         ]
       }
     },
-    "/api/v1/notifications": {
+    "/api/v1/media/{mediaId}/content": {
       "get": {
-        "operationId": "NotificationsController_list_v1",
+        "operationId": "MediaController_content_v1",
         "parameters": [
           {
-            "name": "before",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "notifications"
-        ]
-      }
-    },
-    "/api/v1/notifications/{id}/read": {
-      "patch": {
-        "operationId": "NotificationsController_read_v1",
-        "parameters": [
-          {
-            "name": "id",
+            "name": "mediaId",
             "required": true,
             "in": "path",
             "schema": {
@@ -818,21 +1254,7 @@
           }
         },
         "tags": [
-          "notifications"
-        ]
-      }
-    },
-    "/api/v1/notifications/stream": {
-      "get": {
-        "operationId": "NotificationsController_stream_v1",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "notifications"
+          "media"
         ]
       }
     },
@@ -930,6 +1352,30 @@
           "legal"
         ]
       }
+    },
+    "/api/v1/contact": {
+      "post": {
+        "operationId": "ContactController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "contact"
+        ]
+      }
     }
   },
   "info": {
@@ -949,6 +1395,17 @@
       }
     },
     "schemas": {
+      "CsrfToken": {
+        "type": "object",
+        "properties": {
+          "csrfToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "csrfToken"
+        ]
+      },
       "SignupDto": {
         "type": "object",
         "properties": {
@@ -961,9 +1418,14 @@
             "maxLength": 128,
             "writeOnly": true
           },
-          "displayName": {
+          "name": {
             "type": "string",
+            "minLength": 1,
             "maxLength": 80
+          },
+          "acceptTerms": {
+            "type": "boolean",
+            "description": "The user explicitly accepted the current terms."
           },
           "turnstileToken": {
             "type": "string",
@@ -973,8 +1435,56 @@
         "required": [
           "email",
           "password",
-          "displayName",
-          "turnstileToken"
+          "name",
+          "acceptTerms"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatarMediaId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "activeOrganizationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user",
+          "isAdmin",
+          "permissions"
         ]
       },
       "LoginDto": {
@@ -984,6 +1494,10 @@
             "type": "string"
           },
           "password": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "turnstileToken": {
             "type": "string",
             "writeOnly": true
           }
@@ -997,19 +1511,6 @@
         "type": "object",
         "properties": {}
       },
-      "UpdateProfileDto": {
-        "type": "object",
-        "properties": {
-          "displayName": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          }
-        },
-        "required": [
-          "displayName"
-        ]
-      },
       "ForgotPasswordDto": {
         "type": "object",
         "properties": {
@@ -1022,8 +1523,7 @@
           }
         },
         "required": [
-          "email",
-          "turnstileToken"
+          "email"
         ]
       },
       "ResetPasswordDto": {
@@ -1076,6 +1576,67 @@
           "newPassword"
         ]
       },
+      "AuthSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "device": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "lastSeenAt",
+          "current"
+        ]
+      },
+      "DeleteAccountDto": {
+        "type": "object",
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "enum": [
+              "DELETE"
+            ]
+          }
+        },
+        "required": [
+          "confirmation"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "deprecated": true
+          }
+        }
+      },
       "UpdateConfigDto": {
         "type": "object",
         "properties": {
@@ -1095,6 +1656,111 @@
         "required": [
           "key",
           "value",
+          "reason"
+        ]
+      },
+      "AdminOverview": {
+        "type": "object",
+        "properties": {
+          "openReports": {
+            "type": "number"
+          },
+          "failedWebhooks": {
+            "type": "number"
+          },
+          "activeUsers": {
+            "type": "number"
+          },
+          "integrationHealth": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "degraded",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "openReports",
+          "failedWebhooks",
+          "activeUsers",
+          "integrationHealth"
+        ]
+      },
+      "AdminUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "pending"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name",
+          "status",
+          "createdAt"
+        ]
+      },
+      "AdminUserPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUser"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "total"
+        ]
+      },
+      "UpdateUserStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "status",
           "reason"
         ]
       },
@@ -1174,6 +1840,13 @@
           },
           "available": {
             "type": "boolean"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "paddle",
+              "pay2s"
+            ]
           }
         },
         "required": [
@@ -1183,7 +1856,50 @@
           "currency",
           "displayPrice",
           "features",
-          "available"
+          "available",
+          "provider"
+        ]
+      },
+      "Entitlement": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "used": {
+            "type": "number"
+          },
+          "actionCost": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "enabled"
+        ]
+      },
+      "EntitlementSnapshot": {
+        "type": "object",
+        "properties": {
+          "planName": {
+            "type": "string"
+          },
+          "entitlements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entitlement"
+            }
+          }
+        },
+        "required": [
+          "planName",
+          "entitlements"
         ]
       },
       "PaddleCheckout": {
@@ -1322,6 +2038,136 @@
           "planId"
         ]
       },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "read",
+          "createdAt"
+        ]
+      },
+      "NotificationPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "total"
+        ]
+      },
+      "NotificationPreferences": {
+        "type": "object",
+        "properties": {
+          "emailProduct": {
+            "type": "boolean"
+          },
+          "emailSecurity": {
+            "type": "boolean"
+          },
+          "inApp": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "emailProduct",
+          "emailSecurity",
+          "inApp"
+        ]
+      },
+      "NotificationPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "emailProduct": {
+            "type": "boolean"
+          },
+          "emailSecurity": {
+            "type": "boolean"
+          },
+          "inApp": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "emailProduct",
+          "emailSecurity",
+          "inApp"
+        ]
+      },
+      "ReadNotificationDto": {
+        "type": "object",
+        "properties": {
+          "read": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "read"
+        ]
+      },
+      "Media": {
+        "type": "object",
+        "properties": {
+          "mediaId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "processing",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "mediaId",
+          "kind",
+          "status"
+        ]
+      },
       "CreateReportDto": {
         "type": "object",
         "properties": {
@@ -1377,6 +2223,63 @@
         "required": [
           "documentType",
           "version"
+        ]
+      },
+      "ContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 5000
+          },
+          "turnstileToken": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "message"
+        ]
+      },
+      "ApiProblem": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "status",
+          "title"
         ]
       },
       "CheckoutResult": {
