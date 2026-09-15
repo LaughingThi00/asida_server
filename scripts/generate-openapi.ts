@@ -13,7 +13,10 @@ process.env.ACCESS_TOKEN_SECRET ??= 'openapi-access-secret-openapi-access';
 process.env.REFRESH_TOKEN_SECRET ??= 'openapi-refresh-secret-openapi-refresh';
 process.env.OPENAPI_GENERATION = 'true';
 execSync('corepack yarn build', { stdio: 'inherit' });
-const { createApplication } = await import('../dist/main.js');
+const builtApplicationUrl = new URL('../dist/main.js', import.meta.url);
+const { createApplication } = (await import(
+  builtApplicationUrl.href
+)) as typeof import('../src/main.js');
 const { app, doc } = await createApplication();
 await mkdir('openapi', { recursive: true });
 await writeFile('openapi/openapi.json', `${JSON.stringify(doc, null, 2)}\n`);
