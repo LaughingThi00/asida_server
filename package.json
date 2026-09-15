@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "UNLICENSED",
-  "packageManager": "yarn@4.9.2",
+  "packageManager": "yarn@4.18.0",
   "engines": {
     "node": ">=24.0.0"
   },
@@ -15,8 +15,9 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
-    "lint": "eslint \"{src,test,scripts}/**/*.ts\"",
-    "format": "prettier --write \"{src,test,scripts}/**/*.ts\" \"docs/**/*.md\"",
+    "lint": "eslint \"{src,test,scripts}/**/*.ts\" --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:integration": "vitest run test/integration",
@@ -25,7 +26,7 @@
     "config:seed": "tsx scripts/config-seed.ts",
     "config:validate": "tsx scripts/config-validate.ts",
     "config:rotate-key": "tsx scripts/config-rotate-key.ts",
-    "verify": "yarn lint && yarn typecheck && yarn build && yarn openapi:generate && yarn test"
+    "verify": "yarn format:check && yarn lint && yarn typecheck && yarn build && yarn openapi:generate && yarn test"
   },
   "dependencies": {
     "@fastify/compress": "9.2.0",

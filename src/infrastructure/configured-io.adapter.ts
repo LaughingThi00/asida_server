@@ -3,7 +3,12 @@ import { IoAdapter } from '@nestjs/platform-socket.io';
 import type { ServerOptions } from 'socket.io';
 
 export class ConfiguredIoAdapter extends IoAdapter {
-  constructor(app: INestApplicationContext, private readonly origins: string[]) { super(app); }
+  constructor(
+    app: INestApplicationContext,
+    private readonly origins: string[],
+  ) {
+    super(app);
+  }
 
   override createIOServer(port: number, options?: ServerOptions) {
     return super.createIOServer(port, {

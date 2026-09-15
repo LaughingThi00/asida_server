@@ -125,15 +125,13 @@ export class MediaService implements OnModuleInit {
       status = 206;
       reply.header('Content-Range', `bytes ${start}-${end}/${size}`);
     }
-    reply
-      .status(status)
-      .headers({
-        'Accept-Ranges': 'bytes',
-        'Content-Type': asset.contentType,
-        'Content-Length': String(end - start + 1),
-        'Cache-Control': 'private, no-store',
-        'X-Content-Type-Options': 'nosniff',
-      });
+    reply.status(status).headers({
+      'Accept-Ranges': 'bytes',
+      'Content-Type': asset.contentType,
+      'Content-Length': String(end - start + 1),
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
     const remote = (await this.bucket()).file(asset.objectKey);
     return reply.send(remote.createReadStream({ start, end }));
   }
