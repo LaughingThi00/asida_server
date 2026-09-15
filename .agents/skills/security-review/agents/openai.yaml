@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Review"
+  short_description: "Review changes against the server threat model."
+  default_prompt: "Use $security-review to guide this change in the Base NestJS server."

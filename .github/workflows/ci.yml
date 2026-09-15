@@ -1,0 +1,15 @@
+name: server-ci
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: yarn }
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn npm audit --all --recursive --severity high
+      - run: yarn verify
+      - run: git diff --exit-code -- openapi/openapi.json

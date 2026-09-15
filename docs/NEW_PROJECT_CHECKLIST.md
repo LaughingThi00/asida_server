@@ -1,0 +1,3 @@
+# New project checklist
+
+Before product code, record answers in `PROJECT_DECISIONS.md`: product name/domain, B2C/B2B and scale; login/OAuth/verification/2FA/passkeys/session policy; Pay2S/Paddle/none, one-time/subscription/credits/trials; user-only or organizations and billing owner; media types/limits/privacy/deletion; dynamic versus bootstrap config; mail sender/provider; in-app/email/push notifications; admin/moderation scope; Turnstile actions and sensitive operations; Cloudflare/proxy/Mongo/Redis/GCS topology; sibling web URL/API origin; enabled feature flags. Do not ask for an answer already present in project docs.

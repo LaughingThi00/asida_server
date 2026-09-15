@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.yarn/
+.pnp.*
+node_modules
+dist
+coverage

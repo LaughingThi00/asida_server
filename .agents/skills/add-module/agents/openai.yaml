@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Module"
+  short_description: "Add a bounded NestJS feature module safely."
+  default_prompt: "Use $add-module to guide this change in the Base NestJS server."

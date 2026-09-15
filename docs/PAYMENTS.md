@@ -1,0 +1,7 @@
+# Payments
+
+Pay2S and Paddle expose different capabilities behind adapters. `POST /api/v1/payments/checkouts` accepts the web contract `{ planId, provider }`; `planId` is the public server-owned price ID. A valid optional `Idempotency-Key` is preferred, with a short same-user pending-order dedupe fallback for the existing web client. The server resolves amount, currency, interval and provider price ID.
+
+Payment orders use opaque IDs and unique application references. Webhook events and provider transactions have unique compound indexes. Signature/authentication does not replace reconciliation: provider order/reference, exact amount and currency must match. Mismatches go to `manual_review`. Entitlements are provisioned idempotently before the order is marked paid, and a persisted transaction lets replay recover from a crash between those operations.
+
+Realtime is an optimization. Connect Socket.IO to `API_URL` with credentials and namespace `/payments`; the transport remains at `/socket.io/`. The gateway authenticates the HttpOnly access cookie, validates the server-side session, joins only `user:<id>`, and emits `payment.status.changed` with `{ paymentId, status: "succeeded" }` only after durable settlement. Clients must filter by `paymentId` and periodically call `GET /api/v1/payments/:paymentId`, whose stable response is `{ id, provider, status, updatedAt }`. No client event can mutate payment state.

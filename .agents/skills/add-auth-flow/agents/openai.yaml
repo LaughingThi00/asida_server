@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Auth Flow"
+  short_description: "Extend authentication without weakening sessions."
+  default_prompt: "Use $add-auth-flow to guide this change in the Base NestJS server."

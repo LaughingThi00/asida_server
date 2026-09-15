@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Media Type"
+  short_description: "Extend private media handling and validation."
+  default_prompt: "Use $add-media-type to guide this change in the Base NestJS server."

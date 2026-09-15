@@ -1,0 +1,3 @@
+# Authentication
+
+Passwords use Argon2id. Access tokens live for 15 minutes in centralized HttpOnly cookie configuration. Opaque refresh tokens are hashed in server sessions, rotate on every refresh, retain a bounded history of used hashes, and revoke the family on reuse. Sessions expire after 30 days and every authenticated HTTP or payment Socket.IO connection checks server-side state. Logout and sensitive session actions are audited. Verification/reset tokens are single-use, hashed, and expiring; Google OIDC uses state, PKCE, nonce, one-use Redis state, JWKS verification, and a server-owned allowlisted callback.

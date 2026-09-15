@@ -1,0 +1,4 @@
+interface:
+  display_name: "Update Docs"
+  short_description: "Keep operational and API documentation current."
+  default_prompt: "Use $update-docs to guide this change in the Base NestJS server."
