@@ -38,7 +38,15 @@ let summary;
 const advisories = [];
 const warnings = [];
 const errors = [];
-for (const line of `${result.stdout}\n${result.stderr}`.split(/\r?\n/).filter(Boolean)) {
+
+function collectEvent(event) {
+  if (event.type === 'auditAdvisory') advisories.push(event.data);
+  if (event.type === 'auditSummary') summary = event.data;
+  if (event.type === 'warning') warnings.push(event.data);
+  if (event.type === 'error') errors.push(event.data);
+}
+
+for (const line of result.stdout.split(/\r?\n/).filter(Boolean)) {
   let event;
   try {
     event = JSON.parse(line);
@@ -47,10 +55,18 @@ for (const line of `${result.stdout}\n${result.stderr}`.split(/\r?\n/).filter(Bo
     process.exit(2);
   }
 
-  if (event.type === 'auditAdvisory') advisories.push(event.data);
-  if (event.type === 'auditSummary') summary = event.data;
-  if (event.type === 'warning') warnings.push(event.data);
-  if (event.type === 'error') errors.push(event.data);
+  collectEvent(event);
+}
+
+// Yarn can write JSON warning events to stderr, while Node and Corepack can also
+// write plain-text runtime diagnostics there. Preserve both without mistaking a
+// runtime warning for malformed audit data.
+for (const line of result.stderr.split(/\r?\n/).filter(Boolean)) {
+  try {
+    collectEvent(JSON.parse(line));
+  } catch {
+    console.error(line);
+  }
 }
 
 for (const warning of warnings) console.warn(`Audit warning: ${warning}`);
