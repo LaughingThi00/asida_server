@@ -13,6 +13,6 @@ jobs:
       - name: Enable Corepack for the selected Node.js version
         run: corepack enable
       - run: yarn install --immutable
-      - run: yarn audit --level high
+      - run: yarn security:deps
       - run: yarn verify
       - run: git diff --exit-code -- openapi/openapi.json

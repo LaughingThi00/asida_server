@@ -13,21 +13,13 @@ import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/http-exception.filter.js';
 import { ConfiguredIoAdapter } from './infrastructure/configured-io.adapter.js';
 import { ApiProblem } from './contracts/web-contract.dto.js';
+import { parseTrustProxy } from './config/trust-proxy.js';
 
 export async function createApplication(): Promise<{
   app: NestFastifyApplication;
   doc: OpenAPIObject;
 }> {
-  const trustProxyValue = process.env.TRUST_PROXY ?? 'false';
-  const trustProxy =
-    trustProxyValue === 'false'
-      ? false
-      : /^\d+$/.test(trustProxyValue)
-        ? Number(trustProxyValue)
-        : trustProxyValue
-            .split(',')
-            .map((value) => value.trim())
-            .filter(Boolean);
+  const trustProxy = parseTrustProxy(process.env.TRUST_PROXY ?? 'false');
   const adapter = new FastifyAdapter({
     trustProxy,
     logger: {
