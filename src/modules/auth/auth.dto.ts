@@ -1,7 +1,8 @@
 import { Equals, IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { TurnstileInput } from '../turnstile/turnstile.dto.js';
 
-export class SignupDto {
+export class SignupDto extends TurnstileInput {
   @ApiProperty() @IsEmail() email!: string;
   @ApiProperty({ minLength: 12, maxLength: 128, writeOnly: true })
   @IsString()
@@ -16,20 +17,17 @@ export class SignupDto {
   @ApiProperty({ description: 'The user explicitly accepted the current terms.' })
   @Equals(true)
   acceptTerms!: boolean;
-  @ApiPropertyOptional({ writeOnly: true }) @IsOptional() @IsString() turnstileToken?: string;
 }
 
-export class LoginDto {
+export class LoginDto extends TurnstileInput {
   @ApiProperty() @IsEmail() email!: string;
-  @ApiProperty({ writeOnly: true }) @IsString() password!: string;
-  @ApiPropertyOptional({ writeOnly: true }) @IsOptional() @IsString() turnstileToken?: string;
+  @ApiProperty({ writeOnly: true, maxLength: 128 }) @IsString() @MaxLength(128) password!: string;
 }
 
 export class RefreshDto {}
 
-export class ForgotPasswordDto {
+export class ForgotPasswordDto extends TurnstileInput {
   @ApiProperty() @IsEmail() email!: string;
-  @ApiPropertyOptional({ writeOnly: true }) @IsOptional() @IsString() turnstileToken?: string;
 }
 
 export class ResetPasswordDto {

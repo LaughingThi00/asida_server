@@ -90,8 +90,9 @@ export class MediaService implements OnModuleInit {
   }
   async replace(userPublicId: string, id: string, file: MultipartFile) {
     const user = await this.users.findOne({ publicId: userPublicId }).lean();
+    if (!user) throw new NotFoundException();
     const existing = await this.assets
-      .findOne({ publicId: id, ownerUserId: user?._id, status: 'ready' })
+      .findOne({ publicId: id, ownerUserId: user._id, status: 'ready' })
       .lean();
     if (!existing) throw new NotFoundException();
     const replacement = await this.upload(userPublicId, existing.purpose, file);
@@ -100,8 +101,9 @@ export class MediaService implements OnModuleInit {
   }
   async stream(userPublicId: string, id: string, range: string | undefined, reply: FastifyReply) {
     const user = await this.users.findOne({ publicId: userPublicId }).lean();
+    if (!user) throw new NotFoundException();
     const asset = await this.assets
-      .findOne({ publicId: id, ownerUserId: user?._id, status: 'ready' })
+      .findOne({ publicId: id, ownerUserId: user._id, status: 'ready' })
       .select('+objectKey')
       .lean();
     if (!asset) throw new NotFoundException();
@@ -137,11 +139,12 @@ export class MediaService implements OnModuleInit {
   }
   async remove(userPublicId: string, id: string) {
     const user = await this.users.findOne({ publicId: userPublicId }).lean();
+    if (!user) throw new NotFoundException();
     const asset = await this.assets
       .findOneAndUpdate(
-        { publicId: id, ownerUserId: user?._id, status: { $in: ['ready', 'deletion_pending'] } },
+        { publicId: id, ownerUserId: user._id, status: { $in: ['ready', 'deletion_pending'] } },
         { $set: { status: 'deletion_pending' } },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .select('+objectKey');
     if (!asset) throw new NotFoundException();

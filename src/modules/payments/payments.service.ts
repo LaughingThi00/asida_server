@@ -30,7 +30,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 @Injectable()
 export class PaymentsService {
   constructor(
-    @InjectModel(PaymentOrder.name) private orders: Model<PaymentOrderDocument>,
+    @InjectModel(PaymentOrder.name) private orders: Model<PaymentOrder>,
     @InjectModel(PaymentTransaction.name) private txs: Model<PaymentTransaction>,
     @InjectModel(Subscription.name) private subscriptions: Model<Subscription>,
     @InjectModel(User.name) private users: Model<User>,
@@ -110,7 +110,8 @@ export class PaymentsService {
   }
   async get(userPublicId: string, paymentId: string) {
     const user = await this.users.findOne({ publicId: userPublicId }).lean();
-    let order = await this.orders.findOne({ publicId: paymentId, userId: user?._id });
+    if (!user) throw new NotFoundException();
+    const order = await this.orders.findOne({ publicId: paymentId, userId: user._id });
     if (!order) throw new NotFoundException();
     if (
       order.status === PaymentStatus.Pending &&
@@ -123,10 +124,12 @@ export class PaymentsService {
     return this.statusView(order);
   }
   async reconcile(event: VerifiedPaymentEvent) {
-    const query = event.reference
-      ? { provider: event.provider, applicationReference: event.reference }
-      : { provider: event.provider, providerOrderId: event.providerOrderId };
-    const order = await this.orders.findOne(query);
+    const provider = event.provider === 'paddle' ? PaymentProvider.Paddle : PaymentProvider.Pay2s;
+    const order = event.reference
+      ? await this.orders.findOne({ provider, applicationReference: event.reference })
+      : event.providerOrderId
+        ? await this.orders.findOne({ provider, providerOrderId: event.providerOrderId })
+        : null;
     if (!order) return { outcome: 'unmatched' };
     if (order.status === PaymentStatus.Paid) {
       await this.notifyPaid(order);
@@ -211,10 +214,11 @@ export class PaymentsService {
   }
   async qr(userPublicId: string, paymentId: string, reply: FastifyReply) {
     const user = await this.users.findOne({ publicId: userPublicId }).lean();
+    if (!user) throw new NotFoundException();
     const order = await this.orders
       .findOne({
         publicId: paymentId,
-        userId: user?._id,
+        userId: user._id,
         provider: PaymentProvider.Pay2s,
         status: { $in: [PaymentStatus.Pending, PaymentStatus.Paid] },
       })

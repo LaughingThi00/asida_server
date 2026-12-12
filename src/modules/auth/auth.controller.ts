@@ -58,7 +58,7 @@ export class AuthController {
 
   @Post('signup')
   @ApiCreatedResponse({ type: Session })
-  @RateLimit({ category: 'auth', limit: 5, windowSeconds: 60 })
+  @RateLimit({ category: 'signup', limit: 5, windowSeconds: 60 })
   @Turnstile('signup')
   @UseGuards(CsrfGuard, TurnstileGuard)
   async signup(@Body() dto: SignupDto, @Res({ passthrough: true }) reply: FastifyReply) {
@@ -70,7 +70,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   @ApiOkResponse({ type: Session })
-  @RateLimit({ category: 'auth', limit: 10, windowSeconds: 60 })
+  @RateLimit({ category: 'login', limit: 10, accountLimit: 30, windowSeconds: 60 })
   @Turnstile('login')
   @UseGuards(CsrfGuard, TurnstileGuard)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) reply: FastifyReply) {
@@ -119,7 +119,7 @@ export class AuthController {
   }
 
   @Post('forgot-password')
-  @RateLimit({ category: 'auth', limit: 5, windowSeconds: 300 })
+  @RateLimit({ category: 'forgot-password', limit: 5, accountLimit: 10, windowSeconds: 300 })
   @Turnstile('forgot_password')
   @UseGuards(CsrfGuard, TurnstileGuard)
   async forgot(@Body() dto: ForgotPasswordDto) {
@@ -128,6 +128,7 @@ export class AuthController {
   }
 
   @Post('reset-password')
+  @RateLimit({ category: 'reset-password', limit: 10, windowSeconds: 300 })
   @UseGuards(CsrfGuard)
   async reset(@Body() dto: ResetPasswordDto) {
     await this.auth.reset(dto.token, dto.password);

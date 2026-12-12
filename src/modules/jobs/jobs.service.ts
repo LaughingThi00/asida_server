@@ -16,12 +16,7 @@ export class JobsService implements OnApplicationShutdown {
   constructor(private readonly redis: RedisService) {}
 
   register(name: string, processor: Processor): void {
-    if (
-      process.env.OPENAPI_GENERATION === 'true' ||
-      process.env.NODE_ENV === 'test' ||
-      this.queues.has(name)
-    )
-      return;
+    if (process.env.NODE_ENV === 'test' || this.queues.has(name)) return;
     const queueConnection = this.connection();
     const workerConnection = this.connection();
     const queue = new Queue(name, {
@@ -57,7 +52,7 @@ export class JobsService implements OnApplicationShutdown {
   ): Promise<void> {
     const queue = this.queues.get(name);
     if (!queue) {
-      if (process.env.NODE_ENV === 'test' || process.env.OPENAPI_GENERATION === 'true') return;
+      if (process.env.NODE_ENV === 'test') return;
       throw new Error(`Queue ${name} is not registered`);
     }
     const jobId = createHash('sha256').update(`${type}:${idempotencyValue}`).digest('hex');

@@ -37,7 +37,7 @@ export class ActionPricingService {
       const account = await this.accounts.findOneAndUpdate(
         { userId: user._id, balance: { $gte: price.credits } },
         { $inc: { balance: -price.credits } },
-        { new: true, upsert: price.credits === 0, session },
+        { returnDocument: 'after', upsert: price.credits === 0, session },
       );
       if (!account) throw new HttpException('Insufficient credits', 402);
       return this.ledger
@@ -65,7 +65,7 @@ export class ActionPricingService {
       const account = await this.accounts.findOneAndUpdate(
         { userId },
         { $inc: { balance: amount } },
-        { upsert: true, new: true, session },
+        { upsert: true, returnDocument: 'after', session },
       );
       return this.ledger
         .create(

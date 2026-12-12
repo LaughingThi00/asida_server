@@ -20,8 +20,7 @@ export class HealthController {
       await this.redis.connect();
       redis = (await this.redis.client.ping()) === 'PONG';
     } catch {}
-    if (!mongo || !redis)
-      throw new ServiceUnavailableException({ status: 'not_ready', mongo, redis });
-    return { status: 'ready', mongo, redis };
+    if (!mongo || !redis) throw new ServiceUnavailableException('Not ready');
+    return { status: 'ready' };
   }
 }

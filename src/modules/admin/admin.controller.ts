@@ -132,7 +132,11 @@ export class AdminController {
   ) {
     const before = await this.users.findOne({ publicId: userId }).select('status').lean();
     const user = await this.users
-      .findOneAndUpdate({ publicId: userId }, { $set: { status: dto.status } }, { new: true })
+      .findOneAndUpdate(
+        { publicId: userId },
+        { $set: { status: dto.status } },
+        { returnDocument: 'after' },
+      )
       .select('publicId email displayName status createdAt')
       .lean();
     if (!user) throw new NotFoundException();
@@ -206,7 +210,9 @@ export class AdminController {
       paddle: await configured('PADDLE_API_KEY', 'PADDLE_WEBHOOK_SECRET'),
       pay2s: await configured('PAY2S_WEBHOOK_TOKEN', 'PAY2S_BANK_BIN', 'PAY2S_ACCOUNT_NUMBER'),
       mail: await configured('MAIL_PROVIDER'),
-      turnstile: await configured('TURNSTILE_MODE'),
+      turnstile:
+        process.env.TURNSTILE_MODE === 'enabled' &&
+        (await configured('TURNSTILE_SECRET_KEY', 'TURNSTILE_EXPECTED_HOSTNAMES')),
       queues,
     };
   }

@@ -13,4 +13,8 @@ describe('trusted proxy configuration', () => {
   it('rejects numeric hop counts', () => {
     expect(() => parseTrustProxy('1')).toThrow(/no longer accepts hop counts/);
   });
+  it.each(['true', 'loopback', '0.0.0.0/0', '::/0', '127.0.0.1/33', '127.0.0.1,'])(
+    'rejects unsafe or malformed proxy trust (%s)',
+    (value) => expect(() => parseTrustProxy(value)).toThrow('TRUST_PROXY'),
+  );
 });

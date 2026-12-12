@@ -17,7 +17,7 @@ export class ConfigManagerService implements OnModuleInit, OnModuleDestroy {
     private readonly redis: RedisService,
   ) {}
   async onModuleInit(): Promise<void> {
-    if (process.env.OPENAPI_GENERATION === 'true') return;
+    if (process.env.NODE_ENV === 'test' && process.env.OPENAPI_GENERATION === 'true') return;
     const subscriber = this.redis.client.duplicate({
       lazyConnect: true,
       enableOfflineQueue: false,

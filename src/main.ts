@@ -14,15 +14,23 @@ import { HttpExceptionFilter } from './common/http-exception.filter.js';
 import { ConfiguredIoAdapter } from './infrastructure/configured-io.adapter.js';
 import { ApiProblem } from './contracts/web-contract.dto.js';
 import { parseTrustProxy } from './config/trust-proxy.js';
+import { getRequestPath } from './common/request-context.js';
 
 export async function createApplication(): Promise<{
   app: NestFastifyApplication;
   doc: OpenAPIObject;
 }> {
   const trustProxy = parseTrustProxy(process.env.TRUST_PROXY ?? 'false');
+  const production = process.env.NODE_ENV === 'production';
   const adapter = new FastifyAdapter({
     trustProxy,
     logger: {
+      serializers: {
+        req: (request: { method: string; url: string }) => ({
+          method: request.method,
+          path: getRequestPath(request.url),
+        }),
+      },
       redact: [
         'req.headers.authorization',
         'req.headers.cookie',
@@ -33,16 +41,27 @@ export async function createApplication(): Promise<{
       ],
     },
     bodyLimit: 1_048_576,
-    genReqId: (req: { headers: Record<string, string | string[] | undefined> }) =>
-      String(req.headers['x-request-id'] ?? randomUUID()),
+    requestTimeout: 120_000,
+    keepAliveTimeout: 5000,
+    maxRequestsPerSocket: 1000,
+    requestIdHeader: false,
+    genReqId: () => randomUUID(),
   });
+  adapter.getInstance().server.headersTimeout = 15_000;
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {
     rawBody: true,
   });
   await app.register(cookie as never);
-  await app.register(helmet as never, { contentSecurityPolicy: false });
+  await app.register(helmet as never, {
+    contentSecurityPolicy: false,
+    referrerPolicy: { policy: 'no-referrer' },
+    strictTransportSecurity: production ? { maxAge: 31536000, includeSubDomains: false } : false,
+  });
   await app.register(compress as never);
   await app.register(multipart as never, { limits: { fileSize: 25 * 1024 * 1024, files: 1 } });
+  adapter.getInstance().addHook('onSend', async (_request, reply) => {
+    if (!reply.hasHeader('cache-control')) reply.header('cache-control', 'no-store');
+  });
   app.enableShutdownHooks();
   app.setGlobalPrefix('api', {
     exclude: [
@@ -61,6 +80,7 @@ export async function createApplication(): Promise<{
       .filter(Boolean) ?? [];
   app.enableCors({
     credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     origin(origin, callback) {
       callback(null, !origin || origins.includes(origin));
     },
@@ -87,12 +107,12 @@ export async function createApplication(): Promise<{
       },
     },
   };
-  SwaggerModule.setup('docs', app, doc, { jsonDocumentUrl: '/api-json' });
+  if (!production) SwaggerModule.setup('docs', app, doc, { jsonDocumentUrl: '/api-json' });
   return { app, doc };
 }
 
 async function bootstrap() {
   const { app } = await createApplication();
-  await app.listen(Number(process.env.PORT ?? 4000), '0.0.0.0');
+  await app.listen(Number(process.env.PORT ?? 4000), process.env.HOST ?? '127.0.0.1');
 }
 if (process.env.NODE_ENV !== 'test') void bootstrap();

@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, NotFoundException, Post, UseGuards } from '@nestjs/common';
 import { IsString, MaxLength } from 'class-validator';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
 import { InjectModel } from '@nestjs/mongoose';
@@ -22,8 +22,9 @@ export class LegalController {
   ) {}
   @Post() async accept(@Principal() p: AuthenticatedPrincipal, @Body() dto: ConsentDto) {
     const user = await this.users.findOne({ publicId: p.userId }).lean();
+    if (!user) throw new NotFoundException();
     await this.consents.updateOne(
-      { userId: user?._id, documentType: dto.documentType, version: dto.version },
+      { userId: user._id, documentType: dto.documentType, version: dto.version },
       { $setOnInsert: { acceptedAt: new Date(), metadata: {} } },
       { upsert: true },
     );

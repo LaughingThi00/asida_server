@@ -16,8 +16,10 @@ export class CsrfGuard implements CanActivate {
       .map((value) => value.trim())
       .includes(origin ?? '');
     const same =
-      header.length === cookie.length &&
-      header.length > 0 &&
+      typeof header === 'string' &&
+      typeof cookie === 'string' &&
+      /^[A-Za-z0-9_-]{43}$/.test(header) &&
+      /^[A-Za-z0-9_-]{43}$/.test(cookie) &&
       timingSafeEqual(Buffer.from(header), Buffer.from(cookie));
     if (!same || !allowed) throw new ForbiddenException('CSRF validation failed');
     return true;

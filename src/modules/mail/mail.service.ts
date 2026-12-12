@@ -21,7 +21,7 @@ export class MailService implements OnModuleInit {
     if (provider === 'console') {
       if (process.env.NODE_ENV === 'production')
         throw new Error('Console mail provider is forbidden in production');
-      console.info(JSON.stringify({ mail: { to: input.to, subject: input.subject } }));
+      console.info(JSON.stringify({ event: 'mail.skipped', provider: 'console' }));
       return;
     }
     if (provider !== 'smtp') throw new Error('Unsupported mail provider');

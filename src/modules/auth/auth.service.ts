@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
-import type { Model } from 'mongoose';
+import type { Model, Types } from 'mongoose';
 import * as argon2 from 'argon2';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { User, UserDocument } from '../users/user.schema.js';
@@ -150,7 +150,7 @@ export class AuthService {
     const user = await this.users.findOneAndUpdate(
       { publicId: userPublicId, deletedAt: { $exists: false } },
       { $set: { displayName } },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!user) throw new UnauthorizedException();
     await this.audit.append({
@@ -277,7 +277,7 @@ export class AuthService {
         },
         $unset: { passwordHash: 1 },
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (user) {
       await this.sessions.updateMany({ userId: user._id }, { $set: { revokedAt: new Date() } });
@@ -321,7 +321,7 @@ export class AuthService {
       permissions: user.permissions,
     };
   }
-  private async issueToken(userId: unknown, type: string, ttl: number) {
+  private async issueToken(userId: Types.ObjectId, type: string, ttl: number) {
     const raw = randomBytes(32).toString('base64url');
     await this.tokens.create({
       userId,
@@ -341,7 +341,7 @@ export class AuthService {
           expiresAt: { $gt: new Date() },
         },
         { $set: { usedAt: new Date() } },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .select('+tokenHash');
     if (!record) throw new UnauthorizedException('Token is invalid or expired');

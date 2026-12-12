@@ -1,7 +1,10 @@
 import { existsSync } from 'node:fs';
 import { seedableConfigKeys, validateEnvironment } from '../src/config/config.js';
+import { parseTurnstileConfig } from '../src/modules/turnstile/turnstile.config.js';
 if (existsSync('.env')) process.loadEnvFile('.env');
 validateEnvironment(process.env);
+if (process.env.TURNSTILE_MODE === 'enabled')
+  parseTurnstileConfig(process.env.TURNSTILE_SECRET_KEY, process.env.TURNSTILE_EXPECTED_HOSTNAMES);
 const present = seedableConfigKeys.filter((key) => process.env[key]);
 const flags = JSON.parse(process.env.FEATURE_FLAGS_JSON ?? '{}') as Record<string, boolean>;
 const missing = [

@@ -1409,6 +1409,13 @@
       "SignupDto": {
         "type": "object",
         "properties": {
+          "turnstileToken": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "Required when the server has Turnstile enabled."
+          },
           "email": {
             "type": "string"
           },
@@ -1426,10 +1433,6 @@
           "acceptTerms": {
             "type": "boolean",
             "description": "The user explicitly accepted the current terms."
-          },
-          "turnstileToken": {
-            "type": "string",
-            "writeOnly": true
           }
         },
         "required": [
@@ -1490,16 +1493,20 @@
       "LoginDto": {
         "type": "object",
         "properties": {
+          "turnstileToken": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "Required when the server has Turnstile enabled."
+          },
           "email": {
             "type": "string"
           },
           "password": {
             "type": "string",
-            "writeOnly": true
-          },
-          "turnstileToken": {
-            "type": "string",
-            "writeOnly": true
+            "writeOnly": true,
+            "maxLength": 128
           }
         },
         "required": [
@@ -1514,12 +1521,15 @@
       "ForgotPasswordDto": {
         "type": "object",
         "properties": {
-          "email": {
-            "type": "string"
-          },
           "turnstileToken": {
             "type": "string",
-            "writeOnly": true
+            "writeOnly": true,
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "Required when the server has Turnstile enabled."
+          },
+          "email": {
+            "type": "string"
           }
         },
         "required": [
@@ -2228,6 +2238,13 @@
       "ContactDto": {
         "type": "object",
         "properties": {
+          "turnstileToken": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "Required when the server has Turnstile enabled."
+          },
           "name": {
             "type": "string",
             "minLength": 2,
@@ -2240,10 +2257,6 @@
             "type": "string",
             "minLength": 10,
             "maxLength": 5000
-          },
-          "turnstileToken": {
-            "type": "string",
-            "writeOnly": true
           }
         },
         "required": [

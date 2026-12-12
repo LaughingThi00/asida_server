@@ -11,9 +11,15 @@ export class ConfiguredIoAdapter extends IoAdapter {
   }
 
   override createIOServer(port: number, options?: ServerOptions) {
-    return super.createIOServer(port, {
+    const serverOptions: Partial<ServerOptions> = {
       ...options,
       cors: { origin: this.origins, credentials: true, methods: ['GET', 'POST'] },
-    });
+      allowRequest: (request, callback) => {
+        const { origin } = request.headers;
+        callback(null, origin === undefined || this.origins.includes(origin));
+      },
+      maxHttpBufferSize: 16 * 1024,
+    };
+    return super.createIOServer(port, serverOptions);
   }
 }

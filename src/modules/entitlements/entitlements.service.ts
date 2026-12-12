@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import type { Model, Types } from 'mongoose';
 import { Plan } from '../plans/plan.schema.js';
 import { User } from '../users/user.schema.js';
 import { EntitlementGrant } from './entitlement.schema.js';
@@ -14,8 +14,8 @@ export class EntitlementsService {
   ) {}
 
   async provision(input: {
-    userId: unknown;
-    planId: unknown;
+    userId: Types.ObjectId;
+    planId: Types.ObjectId;
     paymentId: string;
     interval: string;
     values: Record<string, boolean | number | string>;
@@ -40,7 +40,7 @@ export class EntitlementsService {
     );
   }
 
-  async can(userId: unknown, key: string) {
+  async can(userId: Types.ObjectId, key: string) {
     const now = new Date();
     const grants = await this.grants
       .find({

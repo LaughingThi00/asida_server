@@ -36,7 +36,8 @@ import { ContactModule } from './modules/contact/contact.module.js';
         maxPoolSize: 50,
         minPoolSize: 1,
         autoIndex: process.env.NODE_ENV !== 'production',
-        lazyConnection: process.env.OPENAPI_GENERATION === 'true',
+        lazyConnection:
+          process.env.NODE_ENV === 'test' && process.env.OPENAPI_GENERATION === 'true',
         retryAttempts: 0,
       }),
     }),

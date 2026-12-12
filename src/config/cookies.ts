@@ -19,7 +19,7 @@ export const authCookieOptions = (maxAge: number): CookieSerializeOptions => ({
   maxAge,
 });
 export const csrfCookieOptions = (): CookieSerializeOptions => ({
-  httpOnly: false,
+  httpOnly: true,
   secure: secure(),
   sameSite: sameSite(),
   path: '/',

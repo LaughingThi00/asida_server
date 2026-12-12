@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { getRequestPath } from './request-context.js';
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost) {
@@ -15,7 +16,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     response.status(status).send({
       statusCode: status,
       message,
-      path: request.url,
+      path: getRequestPath(request.url),
       requestId: request.id,
       timestamp: new Date().toISOString(),
     });

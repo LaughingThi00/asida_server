@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { IsIn, IsString, MaxLength } from 'class-validator';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
 import { InjectModel } from '@nestjs/mongoose';
@@ -35,7 +44,8 @@ export class ReportsController {
     @Body() dto: CreateReportDto,
   ) {
     const user = await this.users.findOne({ publicId: p.userId }).lean();
-    const report = await this.reports.create({ ...dto, reporterUserId: user?._id });
+    if (!user) throw new NotFoundException();
+    const report = await this.reports.create({ ...dto, reporterUserId: user._id });
     return { id: report.publicId, status: report.status };
   }
   @Get('admin/queue') @UseGuards(PermissionsGuard) @RequirePermissions('report.manage') queue() {

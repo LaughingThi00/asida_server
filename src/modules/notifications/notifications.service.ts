@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { MessageEvent } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import type { Model, Types } from 'mongoose';
 import { Observable, Subject, filter, map } from 'rxjs';
 import { Notification } from './notification.schema.js';
 import { User } from '../users/user.schema.js';
@@ -22,7 +22,7 @@ export class NotificationsService {
   ) {}
 
   async create(
-    userId: unknown,
+    userId: Types.ObjectId,
     userPublicId: string,
     type: string,
     payload: NotificationPayload,
@@ -32,9 +32,10 @@ export class NotificationsService {
       ? await this.notifications.findOneAndUpdate(
           { sourceKey },
           { $setOnInsert: { userId, type, payload, sourceKey } },
-          { upsert: true, new: true, setDefaultsOnInsert: true },
+          { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
         )
       : await this.notifications.create({ userId, type, payload });
+    if (!item) throw new Error('Notification upsert did not return a document');
     const data = this.view(item);
     this.events.next({ userId: userPublicId, data });
     return data;
@@ -69,10 +70,11 @@ export class NotificationsService {
 
   async read(userId: string, id: string, read: boolean) {
     const user = await this.users.findOne({ publicId: userId }).lean();
+    if (!user) return null;
     const item = await this.notifications.findOneAndUpdate(
-      { publicId: id, userId: user?._id },
+      { publicId: id, userId: user._id },
       read ? { $set: { readAt: new Date() } } : { $unset: { readAt: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     );
     return item ? this.view(item) : null;
   }
