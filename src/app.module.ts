@@ -25,6 +25,7 @@ import { LegalModule } from './modules/legal/legal.module.js';
 import { ActionPricingModule } from './modules/action-pricing/action-pricing.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { ContactModule } from './modules/contact/contact.module.js';
+import { DatingModule } from './modules/dating/dating.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnvironment }),
@@ -64,6 +65,7 @@ import { ContactModule } from './modules/contact/contact.module.js';
     ReportsModule,
     LegalModule,
     ContactModule,
+    DatingModule,
   ],
 })
 export class AppModule {}

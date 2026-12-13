@@ -29,6 +29,10 @@ import { ConfigManagerService } from '../config-manager/config-manager.service.j
 import { NotificationsService } from '../notifications/notifications.service.js';
 @Injectable()
 export class PaymentsService {
+  private readonly paidHandlers = new Map<
+    string,
+    (order: PaymentOrder | PaymentOrderDocument) => Promise<void>
+  >();
   constructor(
     @InjectModel(PaymentOrder.name) private orders: Model<PaymentOrder>,
     @InjectModel(PaymentTransaction.name) private txs: Model<PaymentTransaction>,
@@ -132,6 +136,7 @@ export class PaymentsService {
         : null;
     if (!order) return { outcome: 'unmatched' };
     if (order.status === PaymentStatus.Paid) {
+      await this.runPaidHandler(order);
       await this.notifyPaid(order);
       return { outcome: 'duplicate' };
     }
@@ -173,8 +178,9 @@ export class PaymentsService {
         return { outcome: 'manual_review' };
       }
     }
-    const plan = order.planId ? await this.plans.resolvePrice(order.planPriceId!) : undefined;
-    if (plan)
+    const plan =
+      order.planId && order.userId ? await this.plans.resolvePrice(order.planPriceId!) : undefined;
+    if (plan && order.userId)
       await this.entitlements.provision({
         userId: order.userId,
         planId: plan.plan._id,
@@ -186,6 +192,7 @@ export class PaymentsService {
     order.status = PaymentStatus.Paid;
     order.paidAt = event.paidAt;
     await order.save();
+    await this.runPaidHandler(order);
     await this.notifyPaid(order);
     return { outcome: 'paid', paymentId: order.publicId };
   }
@@ -224,6 +231,92 @@ export class PaymentsService {
       })
       .lean();
     if (!order) throw new NotFoundException();
+    return this.sendQr(order, reply);
+  }
+  /**
+   * Features that own a guest payment (no user account) register a handler per `purpose`.
+   * It runs only after the order is durably marked paid and must be idempotent.
+   */
+  registerPaidHandler(
+    purpose: string,
+    handler: (order: PaymentOrder | PaymentOrderDocument) => Promise<void>,
+  ): void {
+    this.paidHandlers.set(purpose, handler);
+  }
+  async createGuestCheckout(input: { purpose: string; subjectId: string; amountMinor: number }) {
+    await this.flags.require('payments');
+    await this.flags.require('pay2s');
+    if (!Number.isSafeInteger(input.amountMinor) || input.amountMinor < 1)
+      throw new BadRequestException('Invalid amount');
+    const existing = await this.orders.findOne({
+      purpose: input.purpose,
+      subjectId: input.subjectId,
+      provider: PaymentProvider.Pay2s,
+      status: PaymentStatus.Pending,
+      amountMinor: input.amountMinor,
+      expiresAt: { $gt: new Date() },
+    });
+    if (existing) return this.view(existing);
+    const reference = `PAY${randomBytes(10).toString('hex').toUpperCase()}`;
+    const order = await this.orders.create({
+      provider: PaymentProvider.Pay2s,
+      amountMinor: input.amountMinor,
+      currency: 'VND',
+      purpose: input.purpose,
+      subjectId: input.subjectId,
+      applicationReference: reference,
+      requestIdempotencyKey: randomBytes(24).toString('base64url'),
+    });
+    try {
+      const checkout = await this.pay2s.createCheckout({
+        paymentId: order.publicId,
+        reference,
+        amountMinor: input.amountMinor,
+        currency: 'VND',
+        purpose: input.purpose,
+        metadata: {},
+      });
+      Object.assign(order, checkout);
+      await order.save();
+      return this.view(order);
+    } catch (error) {
+      order.status = PaymentStatus.Failed;
+      await order.save();
+      throw error;
+    }
+  }
+  async getGuestOrder(paymentId: string, subjectId: string) {
+    const order = await this.orders.findOne({ publicId: paymentId, subjectId });
+    if (!order) throw new NotFoundException();
+    if (order.status === PaymentStatus.Pending && order.expiresAt && order.expiresAt <= new Date()) {
+      order.status = PaymentStatus.Expired;
+      await order.save();
+    }
+    return order;
+  }
+  guestView(order: PaymentOrder | PaymentOrderDocument) {
+    return this.view(order);
+  }
+  async guestQr(paymentId: string, subjectId: string, reply: FastifyReply) {
+    const order = await this.orders
+      .findOne({
+        publicId: paymentId,
+        subjectId,
+        provider: PaymentProvider.Pay2s,
+        status: { $in: [PaymentStatus.Pending, PaymentStatus.Paid] },
+      })
+      .lean();
+    if (!order) throw new NotFoundException();
+    return this.sendQr(order, reply);
+  }
+  private async runPaidHandler(order: PaymentOrder | PaymentOrderDocument) {
+    const handler = this.paidHandlers.get(order.purpose);
+    if (handler) await handler(order);
+  }
+  private async sendQr(
+    order: { amountMinor: number; applicationReference?: string | undefined },
+    reply: FastifyReply,
+  ) {
     const bin = await this.config.getRequired('PAY2S_BANK_BIN');
     const account = await this.config.getRequired('PAY2S_ACCOUNT_NUMBER');
     const url = `https://img.vietqr.io/image/${encodeURIComponent(bin)}-${encodeURIComponent(account)}-compact2.png?${new URLSearchParams({ amount: String(order.amountMinor), addInfo: order.applicationReference! })}`;
@@ -278,6 +371,7 @@ export class PaymentsService {
     };
   }
   private async notifyPaid(order: PaymentOrder | PaymentOrderDocument) {
+    if (!order.userId) return;
     const user = await this.users.findById(order.userId).lean();
     if (!user) return;
     if (this.notifications) {

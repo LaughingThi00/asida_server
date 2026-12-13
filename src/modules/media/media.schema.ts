@@ -4,7 +4,9 @@ import { publicId } from '../../common/public-id.js';
 @Schema({ timestamps: true, collection: 'media_assets' })
 export class MediaAsset {
   @Prop({ default: () => publicId('media'), unique: true, immutable: true }) publicId!: string;
-  @Prop({ type: Types.ObjectId, required: true, index: true }) ownerUserId!: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, index: true }) ownerUserId?: Types.ObjectId;
+  /** Opaque owner for guest uploads (for example a dating submission public ID). */
+  @Prop({ index: true }) ownerRef?: string;
   @Prop({ required: true }) purpose!: string;
   @Prop({ enum: ['private', 'public'], default: 'private' }) visibility!: string;
   @Prop({ required: true, select: false }) objectKey!: string;

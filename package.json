@@ -33,6 +33,7 @@
     "config:seed": "tsx scripts/config-seed.ts",
     "config:validate": "tsx scripts/config-validate.ts",
     "config:rotate-key": "tsx scripts/config-rotate-key.ts",
+    "admin:create": "tsx scripts/admin-create.ts",
     "security:deps": "yarn security:deps:production && yarn security:deps:all",
     "security:deps:production": "node scripts/audit-dependencies.mjs --groups dependencies --severity high",
     "security:deps:all": "node scripts/audit-dependencies.mjs --severity high",

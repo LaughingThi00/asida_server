@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, SetMetadata } from '@nestjs/
 import { Reflector } from '@nestjs/core';
 import { TurnstileService } from './turnstile.service.js';
 const ACTION = 'turnstileAction';
-export type TurnstileAction = 'signup' | 'login' | 'forgot_password' | 'contact';
+export type TurnstileAction = 'signup' | 'login' | 'forgot_password' | 'contact' | 'submission';
 export const Turnstile = (action: TurnstileAction) => SetMetadata(ACTION, action);
 @Injectable()
 export class TurnstileGuard implements CanActivate {

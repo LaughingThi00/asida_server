@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { HydratedDocument, Model } from 'mongoose';
+import type { HydratedDocument, Model, Types } from 'mongoose';
 import { Storage } from '@google-cloud/storage';
 import { createHash, randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
@@ -25,6 +25,18 @@ export class MediaService implements OnModuleInit {
   async upload(userPublicId: string, purpose: string, file: MultipartFile) {
     const user = await this.users.findOne({ publicId: userPublicId }).lean();
     if (!user) throw new NotFoundException();
+    return this.store({ ownerUserId: user._id }, purpose, file);
+  }
+  /** Guest upload owned by an opaque reference. The caller must authorize `ownerRef`. */
+  async uploadOwned(ownerRef: string, purpose: string, file: MultipartFile, mimes: string[]) {
+    if (!mimes.includes(file.mimetype)) throw new BadRequestException('File type is not allowed');
+    return this.store({ ownerRef }, purpose, file);
+  }
+  private async store(
+    owner: { ownerUserId: Types.ObjectId } | { ownerRef: string },
+    purpose: string,
+    file: MultipartFile,
+  ) {
     const iterator = file.file[Symbol.asyncIterator]();
     const firstResult = await iterator.next();
     if (firstResult.done) throw new BadRequestException('Empty upload');
@@ -32,7 +44,7 @@ export class MediaService implements OnModuleInit {
     this.validateMagic(first, file.mimetype);
     const objectKey = `${purpose}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}`;
     const asset = await this.assets.create({
-      ownerUserId: user._id,
+      ...owner,
       purpose,
       objectKey,
       originalFilename: file.filename.slice(0, 255),
@@ -107,6 +119,45 @@ export class MediaService implements OnModuleInit {
       .select('+objectKey')
       .lean();
     if (!asset) throw new NotFoundException();
+    return this.sendAsset(asset, range, reply);
+  }
+  /** Streams a guest-owned asset. The caller must authorize access to `ownerRef`. */
+  async streamOwned(ownerRef: string, id: string, range: string | undefined, reply: FastifyReply) {
+    const asset = await this.assets
+      .findOne({ publicId: id, ownerRef, status: 'ready' })
+      .select('+objectKey')
+      .lean();
+    if (!asset) throw new NotFoundException();
+    return this.sendAsset(asset, range, reply);
+  }
+  async removeOwned(ownerRef: string, id: string) {
+    const asset = await this.assets
+      .findOneAndUpdate(
+        { publicId: id, ownerRef, status: { $in: ['ready', 'deletion_pending'] } },
+        { $set: { status: 'deletion_pending' } },
+        { returnDocument: 'after' },
+      )
+      .select('+objectKey');
+    if (!asset) return { deleted: false };
+    try {
+      await this.deleteObject(asset);
+      return { deleted: true };
+    } catch {
+      try {
+        await this.jobs.enqueue('gcs-cleanup', 'delete', { assetId: asset.publicId }, asset.publicId, {
+          attempts: 8,
+        });
+      } catch {
+        /* cleanup stays marked deletion_pending */
+      }
+      return { deleted: false };
+    }
+  }
+  private async sendAsset(
+    asset: { objectKey: string; contentType: string; size: number },
+    range: string | undefined,
+    reply: FastifyReply,
+  ) {
     const size = asset.size;
     let start = 0,
       end = size - 1,

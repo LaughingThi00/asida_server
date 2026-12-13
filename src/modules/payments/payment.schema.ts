@@ -18,7 +18,9 @@ export enum PaymentProvider {
 @Schema({ timestamps: true, collection: 'payment_orders' })
 export class PaymentOrder {
   @Prop({ default: () => publicId('pay'), unique: true, immutable: true }) publicId!: string;
-  @Prop({ type: Types.ObjectId, required: true, index: true }) userId!: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, index: true }) userId?: Types.ObjectId;
+  /** Opaque owner for guest checkouts (for example a dating submission public ID). */
+  @Prop({ index: true }) subjectId?: string;
   @Prop({ type: String, enum: PaymentProvider, required: true }) provider!: PaymentProvider;
   @Prop({ type: String, enum: PaymentStatus, default: PaymentStatus.Pending, index: true })
   status!: PaymentStatus;

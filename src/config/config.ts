@@ -101,6 +101,7 @@ export const seedableConfigKeys = [
   'GOOGLE_CLIENT_ID',
   'GOOGLE_CLIENT_SECRET',
   'FEATURE_FLAGS_JSON',
+  'DATEU_MATCHING_FEE_VND',
 ] as const;
 
 export const secretConfigKeys = new Set([
