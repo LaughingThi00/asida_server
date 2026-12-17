@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { FilterQuery, Model } from 'mongoose';
+import type { Model } from 'mongoose';
 import type { FastifyReply } from 'fastify';
 import type { MultipartFile } from '@fastify/multipart';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -46,6 +46,16 @@ import {
 const PAGE_SIZE = 25;
 const escapeRegex = (value: string) => value.slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
+type MatchMailPerson = {
+  email?: string;
+  locale: string;
+  nickname?: string;
+  gender?: string;
+  birthYear?: number;
+  province?: string;
+  bio?: string;
+  phone?: string;
+};
 
 @Injectable()
 export class DatingService implements OnModuleInit {
@@ -68,7 +78,9 @@ export class DatingService implements OnModuleInit {
   async fee(): Promise<number> {
     const raw = await this.config.get(FEE_CONFIG_KEY);
     const value = Number.parseInt(raw ?? '', 10);
-    return Number.isSafeInteger(value) && value >= MIN_MATCHING_FEE_VND
+    return Number.isSafeInteger(value) &&
+      value >= MIN_MATCHING_FEE_VND &&
+      value <= MAX_MATCHING_FEE_VND
       ? value
       : DEFAULT_MATCHING_FEE_VND;
   }
@@ -354,7 +366,7 @@ export class DatingService implements OnModuleInit {
 
   async list(query: { status?: string; q?: string; page?: string; origin?: string }) {
     const page = Math.max(1, Number.parseInt(query.page ?? '1', 10) || 1);
-    const filter: FilterQuery<DatingSubmission> = {};
+    const filter: Record<string, unknown> = {};
     if (query.status && (Object.values(SubmissionStatus) as string[]).includes(query.status))
       filter.status = query.status;
     else filter.status = { $ne: SubmissionStatus.Draft };
@@ -561,28 +573,36 @@ export class DatingService implements OnModuleInit {
   }
 
   private async sendMatchMails(
-    a: { email?: string | undefined; locale: string } & Record<string, unknown>,
-    b: { email?: string | undefined; locale: string } & Record<string, unknown>,
+    a: MatchMailPerson,
+    b: MatchMailPerson,
+    idempotencySuffix?: string,
   ) {
-    const person = (s: Record<string, unknown>) => ({
-      nickname: s.nickname as string | undefined,
-      gender: s.gender as string | undefined,
-      birthYear: s.birthYear as number | undefined,
-      province: s.province as string | undefined,
-      bio: s.bio as string | undefined,
-      email: s.email as string | undefined,
-      phone: s.phone as string | undefined,
+    const person = (s: MatchMailPerson) => ({
+      nickname: s.nickname,
+      gender: s.gender,
+      birthYear: s.birthYear,
+      province: s.province,
+      bio: s.bio,
+      email: s.email,
+      phone: s.phone,
     });
-    if (a.email) await this.mail.send({ to: a.email, ...matchMail(a.locale, person(b)) });
-    if (b.email) await this.mail.send({ to: b.email, ...matchMail(b.locale, person(a)) });
+    if (a.email)
+      await this.mail.send(
+        { to: a.email, ...matchMail(a.locale, person(b)) },
+        idempotencySuffix ? `${a.email}:${idempotencySuffix}` : undefined,
+      );
+    if (b.email)
+      await this.mail.send(
+        { to: b.email, ...matchMail(b.locale, person(a)) },
+        idempotencySuffix ? `${b.email}:${idempotencySuffix}` : undefined,
+      );
   }
 
   async resendMatch(actorId: string, matchId: string) {
     const match = await this.matches.findOne({ publicId: matchId }).lean();
     if (!match) throw new NotFoundException();
     const [a, b] = await Promise.all([this.findOr404(match.aId), this.findOr404(match.bId)]);
-    // A distinct subject keeps the mail queue's idempotency key from dropping the resend.
-    await this.sendMatchMails(a as never, b as never);
+    await this.sendMatchMails(a, b, `${matchId}:resend:${Date.now()}`);
     await this.matches.updateOne({ publicId: matchId }, { $set: { emailedAt: new Date() } });
     await this.audit.append({
       actorId,

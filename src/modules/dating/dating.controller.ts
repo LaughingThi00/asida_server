@@ -87,6 +87,7 @@ export class DatingController {
   @HttpCode(200)
   @UseGuards(CsrfGuard)
   async confirm(@Req() req: FastifyRequest, @Body() _dto: ConfirmDto) {
+    void _dto;
     return this.dating.confirm(await this.dating.require(cookieOf(req)));
   }
 

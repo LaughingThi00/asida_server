@@ -9,6 +9,7 @@ import {
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -83,6 +84,7 @@ export class UpdateSettingsDto {
   @ApiProperty({ minimum: MIN_MATCHING_FEE_VND, maximum: MAX_MATCHING_FEE_VND })
   @IsInt()
   @Min(MIN_MATCHING_FEE_VND)
+  @Max(MAX_MATCHING_FEE_VND)
   matchingFeeVnd!: number;
   @ApiProperty({ minLength: 3, maxLength: 500 })
   @IsString()

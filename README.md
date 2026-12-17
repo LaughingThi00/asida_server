@@ -1,6 +1,8 @@
-# Base Server
+# Dateu Server
 
 Reusable NestJS modular-monolith backend for the sibling `web` repository. The server owns authentication, authorization, payments, reconciliation, media policy, configuration and admin decisions.
+
+The Dateu product flow and deployment contract are documented in [Dateu](docs/DATEU.md) and [Project Decisions](docs/PROJECT_DECISIONS.md).
 
 ## Start
 

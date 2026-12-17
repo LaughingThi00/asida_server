@@ -39,7 +39,10 @@ export class ConfigManagerService implements OnModuleInit, OnModuleDestroy {
     const hit = this.cache.get(key);
     if (hit && hit.until > Date.now()) return hit.value;
     const doc = await this.model.findOne({ key }).lean().exec();
-    if (!doc) return process.env[key];
+    if (!doc) {
+      const seeded = await this.readSeeded(key);
+      return seeded ?? process.env[key];
+    }
     const value = doc.encrypted ? this.decrypt(doc.value, doc.iv!, doc.authTag!) : doc.value;
     this.cache.set(key, { value, until: Date.now() + 60_000 });
     return value;
@@ -71,6 +74,29 @@ export class ConfigManagerService implements OnModuleInit, OnModuleDestroy {
   }
   mask(key: string, value: string): string {
     return secretConfigKeys.has(key) ? `${value.slice(0, 2)}***${value.slice(-2)}` : value;
+  }
+  /** Values written by `yarn seed:config` into the `configs` collection (`ENC:` + base64 iv|data|tag). */
+  private async readSeeded(key: string): Promise<string | undefined> {
+    const row = await this.model.db
+      .collection<{ key: string; value: string }>('configs')
+      .findOne({ key });
+    if (!row?.value) return undefined;
+    if (!row.value.startsWith('ENC:')) return row.value;
+    const secret = process.env.APP_ENCRYPT_SECRET;
+    if (!secret) return undefined;
+    const raw = Buffer.from(row.value.slice(4), 'base64');
+    const decipher = createDecipheriv(
+      'aes-256-gcm',
+      createHash('sha256').update(secret, 'utf8').digest(),
+      raw.subarray(0, 12),
+    );
+    decipher.setAuthTag(raw.subarray(raw.length - 16));
+    const value = Buffer.concat([
+      decipher.update(raw.subarray(12, raw.length - 16)),
+      decipher.final(),
+    ]).toString('utf8');
+    this.cache.set(key, { value, until: Date.now() + 60_000 });
+    return value;
   }
   private encrypt(plaintext: string) {
     const iv = randomBytes(12);

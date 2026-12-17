@@ -13,8 +13,13 @@ export class MailService implements OnModuleInit {
       this.deliver(data as { to: string; subject: string; text: string }),
     );
   }
-  async send(input: { to: string; subject: string; text: string }) {
-    await this.jobs.enqueue('mail', 'send', input, `${input.to}:${input.subject}:${input.text}`);
+  async send(input: { to: string; subject: string; text: string }, idempotencyKey?: string) {
+    await this.jobs.enqueue(
+      'mail',
+      'send',
+      input,
+      idempotencyKey ?? `${input.to}:${input.subject}:${input.text}`,
+    );
   }
   private async deliver(input: { to: string; subject: string; text: string }) {
     const provider = (await this.config.get('MAIL_PROVIDER')) ?? 'console';
